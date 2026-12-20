@@ -272,3 +272,6 @@ Built from the [MyDFIR Wazuh SOC Analyst Challenge](https://www.youtube.com/play
 | | Alert timeline, triage notes, and the post-lab detection review |
 
 All testing was done in my own authorized lab. My rules, configuration excerpts, and documentation are under the [MIT License](LICENSE). MyDFIR and other third-party content remain the property of their owners.
+
+---
+**Author:** Fathia Ben Ali · [LinkedIn](https://www.linkedin.com/in/fathia-ben-ali) · [All projects](https://github.com/benalifathia08-source)
