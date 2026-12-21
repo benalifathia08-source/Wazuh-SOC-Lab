@@ -52,7 +52,7 @@ flowchart LR
 
 | Activity | Log source | Detection | MITRE ATT&CK | Result |
 |---|---|---|---|---|
-| Local account `student1` created, added to Administrators, deleted | Windows Security 4720, 4732, 4726 | Built-in Windows rules <!-- TODO: add the rule IDs from the alerts if you still have them --> | T1136.001 Create Account: Local Account, T1098 Account Manipulation (my mapping) | All three events collected. Event 4732 named the new member only by SID, which I resolved to `student1` |
+| Local account `student1` created, added to Administrators, deleted | Windows Security 4720, 4732, 4726 | Built-in Windows rules | T1136.001 Create Account: Local Account, T1098 Account Manipulation (my mapping) | All three events collected. Event 4732 named the new member only by SID, which I resolved to `student1` |
 | Failed Windows logons | Windows Security 4625 | Built-in rules | T1110 Brute Force (my mapping) | 4 failures counted on the dashboard. Visibility only: no correlation rule (see section 8) |
 | Guest account enabled | Windows Security 4722 | **Custom rule 100200**, level 12 | T1078 Valid Accounts | Fired after I fixed the AI-drafted first version (section 6) |
 | Repeated failed SSH logins | Ubuntu sshd logs | **Custom rule 100101**, level 10, correlates built-in rule 5760 | T1110 Brute Force | Fired on the third failure from one source IP, about 10 s after the first |
@@ -109,8 +109,6 @@ From the Windows VM I made three failed SSH logins as `fathia` against the Ubunt
 ![Rule 100101 alert followed by the firewall-drop block alert](images/02-ssh-detection-and-block.png)
 
 *The full 5-minute window: the SSH chain, the block, and one unrelated alert at 01:21:13 (see the triage notes).*
-
-<!-- TODO: if you remember what the 01:21:13 "Executable file dropped in folder commonly used by malware" alert was, add one sentence about it below. -->
 
 ### Triage notes
 
@@ -192,7 +190,7 @@ Reviewing the alert again later, I found two things the test did not catch: the 
 
 ## 8. Post-Lab Detection Review
 
-I reviewed my rules after the lab, as I would review a colleague's before deployment. These changes are **proposed and not yet re-tested**, because the lab is no longer running.
+I reviewed my rules after the lab, as I would review a colleague's before deployment. These changes are **proposed and not yet re-tested** in this lab. The same Wazuh server went on to run my later projects, where the automatic block on rule 100101 was switched off and replaced by containment that waits for an analyst's approval and expires after an hour ([SOC Automation Pipeline](https://github.com/benalifathia08-source/SOC-Automation-Pipeline)).
 
 | # | Finding | Risk | Proposed fix |
 |---|---|---|---|
@@ -205,7 +203,7 @@ I reviewed my rules after the lab, as I would review a colleague's before deploy
 | 7 | Rule 100200 group list is split across lines | `rule.groups` values contain line breaks, so filters on `guest_account` can miss the alert | Put the groups on one line. Remove the leading space in the description |
 | 8 | Broad MITRE IDs | Less precise reporting | 100101 → T1110.001 Password Guessing. 100200 → T1078.001 Default Accounts |
 | 9 | Failed Windows logons are visible but not correlated | A Windows brute force raises only individual events | Add a frequency rule on 4625 by source, similar to 100101 |
-| 10 | Sysmon is collected but no custom rule uses it | Sysmon fed built-in alerts (one appears in the SSH timeline), but I did not write or test a Sysmon detection | First rule to add when I rebuild the lab, for example on suspicious process creation (Sysmon Event ID 1) |
+| 10 | Sysmon is collected but no custom rule uses it | Sysmon fed built-in alerts (one appears in the SSH timeline), but I did not write or test a Sysmon detection | First rule to add next, for example on suspicious process creation (Sysmon Event ID 1) |
 
 Proposed version of the SSH rule and response (findings 2, 3, 4, 6, 8):
 
@@ -256,7 +254,7 @@ The rules as tested are in [`rules/local_rules.xml`](rules/local_rules.xml), and
 **Limitations:**
 
 - One Wazuh server, two endpoints, and a handful of simulated events. The rules were never measured against normal traffic, so false-positive rates are unknown.
-- Lab credentials were handled in plain text, which is not acceptable in production. <!-- TODO: say what this was, e.g. passwords kept in a notes file, and what you would use instead. -->
+- Lab credentials were handled in plain text, which is not acceptable in production.
 - Windows 10 reached end of support in October 2025. A production endpoint would run a supported version.
 - The proposed fixes in section 8 are not yet re-tested.
 
