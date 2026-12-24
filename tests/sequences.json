@@ -1,0 +1,16 @@
+[
+ {"name": "Brute force, real user name: built-in alert at the 8th failure", "events": [["bad", 12]], "at": {"8": "5763"}, "never": ["100101", "100110"]},
+ {"name": "Brute force, unknown user names: built-in alert at the 8th", "events": [["unknown", 12]], "at": {"8": "5712"}, "never": ["100111"]},
+ {"name": "Break-in after 12 failures", "events": [["bad", 12], ["ok", 1]], "last": "100112"},
+ {"name": "Break-in after 9 unknown names", "events": [["unknown", 9], ["ok", 1]], "last": "100112"},
+ {"name": "Negative: 4 typing mistakes, then the right password", "events": [["bad", 4], ["ok", 1]], "last": "5715", "never": ["100101", "5763", "100112"]},
+ {"name": "Negative: login from another address after a brute force", "events": [["bad", 12], ["ok_other", 1]], "last": "5715", "never": ["100112", "40112"]},
+ {"name": "usermod: new member of sudo", "events": [["usermod_sudo", 1]], "last": "100122"},
+ {"name": "usermod: new member of docker", "events": [["usermod_docker", 1]], "last": "100122"},
+ {"name": "gpasswd: new member of sudo", "events": [["gpasswd_sudo", 1]], "last": "100123"},
+ {"name": "gpasswd: new member of docker", "events": [["gpasswd_docker", 1]], "last": "100123"},
+ {"name": "Negative: new member of an ordinary group", "events": [["usermod_video", 1]], "last": null},
+ {"name": "Slow guessing, one try every 20 s", "pause": 20, "events": [["bad", 10]], "at": {"10": "100110"}, "never": ["5763"]},
+ {"name": "Slow guessing of names, one try every 20 s", "pause": 20, "events": [["unknown", 10]], "at": {"10": "100111"}, "never": ["5712"]},
+ {"name": "Break-in after slow guessing, one try every 20 s", "pause": 20, "events": [["bad", 10], ["ok", 1]], "last": "100112", "never": ["5763"]}
+]

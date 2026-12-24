@@ -1,0 +1,79 @@
+<!-- Custom rules of the Wazuh SOC Lab (Wazuh 4.14). Every rule is tested: see tests/.
+     Fast SSH brute force is left to the built-in rules 5712 and 5763: an early rule of my own
+     (100101, 3 failures) used up the failures they count, and hid a break-in. See the README. -->
+
+<group name="local,syslog,sshd,">
+  <!-- Slow guessing stays below the built-in limit of 8 failures in 2 minutes -->
+  <rule id="100110" level="10" frequency="10" timeframe="3600">
+    <if_matched_sid>5760</if_matched_sid>
+    <same_source_ip />
+    <description>sshd: slow password guessing, 10 failures within an hour from $(srcip)</description>
+    <mitre><id>T1110.001</id></mitre>
+    <group>authentication_failures,ssh_bruteforce,</group>
+  </rule>
+
+  <rule id="100111" level="10" frequency="10" timeframe="3600">
+    <if_matched_sid>5710</if_matched_sid>
+    <same_source_ip />
+    <description>sshd: slow guessing of user names, 10 unknown names within an hour from $(srcip)</description>
+    <mitre><id>T1110.001</id></mitre>
+    <group>authentication_failures,ssh_bruteforce,</group>
+  </rule>
+
+  <!-- The built-in rule 40112 looks back 4 minutes only -->
+  <rule id="100112" level="14" timeframe="3600">
+    <if_sid>5715</if_sid>
+    <if_matched_group>authentication_failures</if_matched_group>
+    <same_source_ip />
+    <description>sshd: possible break-in, $(srcip) logged in as $(dstuser) after a brute force within the last hour</description>
+    <mitre><id>T1110.001</id><id>T1078</id></mitre>
+    <group>authentication_success,ssh_breakin,</group>
+  </rule>
+</group>
+
+<group name="local,linux,persistence,">
+  <rule id="100120" level="10">
+    <if_sid>550,554</if_sid>
+    <field name="file" type="pcre2">/\.ssh/authorized_keys2?$</field>
+    <description>Linux: SSH key file changed: $(file)</description>
+    <mitre><id>T1098.004</id></mitre>
+    <group>ssh_key_change,</group>
+  </rule>
+
+  <rule id="100121" level="12">
+    <if_sid>550,554</if_sid>
+    <field name="file" type="pcre2">^/etc/sudoers($|\.d/)</field>
+    <description>Linux: administrator rights (sudo) changed: $(file)</description>
+    <mitre><id>T1548.003</id></mitre>
+    <group>sudoers_change,</group>
+  </rule>
+
+  <!-- "usermod -aG sudo bob" raises no built-in alert. docker and lxd members can become root too -->
+  <rule id="100122" level="12">
+    <program_name type="pcre2">^(usermod|useradd)$</program_name>
+    <match type="pcre2">^add '[^']+' to group '(sudo|admin|wheel|root|docker|lxd)'</match>
+    <description>Linux: user added to an administrator group</description>
+    <mitre><id>T1098</id></mitre>
+    <group>admin_group_change,</group>
+  </rule>
+
+  <rule id="100123" level="12">
+    <if_sid>2960</if_sid>
+    <field name="group" type="pcre2">^(sudo|admin|wheel|root|docker|lxd)$</field>
+    <description>Linux: $(dstuser) added to administrator group $(group) by $(srcuser)</description>
+    <mitre><id>T1098</id></mitre>
+    <group>admin_group_change,</group>
+  </rule>
+</group>
+
+<group name="windows,windows_security,">
+  <!-- The number 501 marks the Guest account in every language and after renaming -->
+  <rule id="100200" level="12">
+    <if_sid>60103</if_sid>
+    <field name="win.system.eventID">^4722$</field>
+    <field name="win.eventdata.targetSid" type="pcre2">^S-1-5-21-[\d-]+-501$</field>
+    <description>Windows: Guest account enabled ($(win.eventdata.targetUserName)) by $(win.eventdata.subjectUserName)</description>
+    <mitre><id>T1078.001</id></mitre>
+    <group>account_changed,guest_account,</group>
+  </rule>
+</group>
